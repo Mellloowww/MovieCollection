@@ -1,10 +1,10 @@
+import model.Movie;
 import model.MovieCollection;
 import service.MovieReader;
+import service.MovieService;
 
 import java.io.IOException;
-
-import model.Movie;
-import service.MovieService;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -14,7 +14,11 @@ public class Main {
         try {
             MovieCollection collection = reader.readMovies("data/movies.json");
 
-            service.showAllMovies(collection.getMovies());
+            List<Movie> foundMovies = service.findByPartialName(
+                    collection.getMovies(), "HOBBIT"
+            );
+
+            service.showAllMovies(foundMovies);
 
         } catch (IOException e) {
             System.out.println("Ошибка чтения файла: " + e.getMessage());

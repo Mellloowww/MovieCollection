@@ -1,8 +1,23 @@
-import com.fasterxml.jackson.databind.ObjectMapper;
+import model.MovieCollection;
+import service.MovieReader;
+
+import java.io.IOException;
+
+import model.Movie;
+import service.MovieService;
 
 public class Main {
     public static void main(String[] args) {
-        ObjectMapper mapper = new ObjectMapper();
-        System.out.println(mapper.version());
+        MovieReader reader = new MovieReader();
+        MovieService service = new MovieService();
+
+        try {
+            MovieCollection collection = reader.readMovies("data/movies.json");
+
+            service.showAllMovies(collection.getMovies());
+
+        } catch (IOException e) {
+            System.out.println("Ошибка чтения файла: " + e.getMessage());
+        }
     }
 }

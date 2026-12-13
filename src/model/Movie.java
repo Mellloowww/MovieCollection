@@ -9,6 +9,9 @@ public class Movie {
     private Director director;
     private List<Actor> cast;
 
+    public Movie() {
+    }
+
     public Movie (String name, int year, String description, Director director,
         List<Actor> cast) {
         this.name = name;

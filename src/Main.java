@@ -14,10 +14,7 @@ public class Main {
         try {
             MovieCollection collection = reader.readMovies("data/movies.json");
 
-            List<Movie> sortedMovies = service.sortByDirector(
-                    collection.getMovies(), true
-            );
-            service.showAllMovies(sortedMovies);
+            service.showAllActorRoles(collection.getMovies());
 
         } catch (IOException e) {
             System.out.println("Ошибка чтения файла: " + e.getMessage());

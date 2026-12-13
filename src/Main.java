@@ -14,11 +14,10 @@ public class Main {
         try {
             MovieCollection collection = reader.readMovies("data/movies.json");
 
-            List<Movie> foundMovies = service.findByPartialName(
-                    collection.getMovies(), "HOBBIT"
+            List<Movie> sortedMovies = service.sortByDirector(
+                    collection.getMovies(), true
             );
-
-            service.showAllMovies(foundMovies);
+            service.showAllMovies(sortedMovies);
 
         } catch (IOException e) {
             System.out.println("Ошибка чтения файла: " + e.getMessage());

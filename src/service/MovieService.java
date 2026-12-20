@@ -11,38 +11,37 @@ import java.util.HashMap;
 import java.util.TreeMap;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.function.Predicate;
 
 public class MovieService {
 
     public void showAllMovies(List<Movie> movies) {
-        for (Movie movie : movies) {
+        movies.forEach(movie -> {
             System.out.println(movie);
             System.out.println("--------------------");
-        }
+        });
     }
-
-    public List<Movie> findByExactName(List<Movie> movies, String name) {
+    private List<Movie> filterMovies(List<Movie> movies,
+                                     Predicate<Movie> condition) {
         List<Movie> result = new ArrayList<>();
-
-        for (Movie movie : movies) {
-            if (movie.getName().equalsIgnoreCase(name)) {
+        movies.forEach(movie -> {
+            if (condition.test(movie)) {
                 result.add(movie);
             }
-        }
+        });
         return result;
+    }
+
+    public  List<Movie> findByExactName(List<Movie> movies, String name) {
+        return filterMovies(movies,
+                movie -> movie.getName().equalsIgnoreCase(name));
     }
 
     public List<Movie> findByPartialName(List<Movie> movies, String name) {
-        List<Movie> result = new ArrayList<>();
+        String searchName = name.toLowerCase(Locale.ROOT);
 
-        for (Movie movie : movies) {
-            if (movie.getName().toLowerCase(Locale.ROOT)
-                    .contains(name.toLowerCase(Locale.ROOT))) {
-                result.add(movie);
-            }
-        }
-
-        return result;
+        return filterMovies(movies,movie ->
+                movie.getName().toLowerCase(Locale.ROOT).contains(searchName));
     }
 
     public List<Movie> sortByYear(List<Movie> movies, boolean ascending) {
@@ -88,16 +87,15 @@ public class MovieService {
     public Map<String, List<Movie>> groupByActor(List<Movie> movies) {
         Map<String, List<Movie>> result = new HashMap<>();
 
-        for (Movie movie : movies) {
-            for (Actor actor : movie.getCast()) {
+        movies.forEach(movie -> {
+            movie.getCast().forEach(actor -> {
                 String name = actor.getFullName().toLowerCase(Locale.ROOT);
 
-                if (!result.containsKey(name)) {
-                    result.put(name, new ArrayList<>());
-                }
-                result.get(name).add(movie);
-            }
-        }
+                result.computeIfAbsent(name, key -> new ArrayList<>())
+                        .add(movie);
+            });
+        });
+
         return result;
     }
 
@@ -111,16 +109,13 @@ public class MovieService {
     public Map<String, List<Movie>> groupByDirector(List<Movie> movies) {
         Map<String, List<Movie>> result = new HashMap<>();
 
-        for (Movie movie : movies) {
+        movies.forEach(movie -> {
             String name = movie.getDirector().getFullName()
                     .toLowerCase(Locale.ROOT);
 
-            if (!result.containsKey(name)) {
-                result.put(name, new ArrayList<>());
-            }
-
-            result.get(name).add(movie);
-        }
+            result.computeIfAbsent(name, key -> new ArrayList<>())
+                    .add(movie);
+        });
 
         return result;
     }
@@ -136,18 +131,14 @@ public class MovieService {
     public Map<Integer, List<Movie>> groupByYear(List<Movie> movies) {
         Map<Integer, List<Movie>> result = new HashMap<>();
 
-        for (Movie movie : movies) {
-            int year = movie.getYear();
-
-            if (!result.containsKey(year)) {
-                result.put(year, new ArrayList<>());
-            }
-
-            result.get(year).add(movie);
-        }
+        movies.forEach(movie ->
+                result.computeIfAbsent(movie.getYear(), year -> new ArrayList<>())
+                        .add(movie)
+        );
 
         return result;
     }
+
     public List<Movie> findByYear(List<Movie> movies, int year) {
         Map<Integer, List<Movie>> years = groupByYear(movies);
 
@@ -156,39 +147,38 @@ public class MovieService {
     public void showActorRoles(List<Movie> movies, String actorName) {
         List<Movie> foundMovies = findByActor(movies, actorName);
 
-        for (Movie movie : foundMovies) {
-            for (Actor actor : movie.getCast()) {
+        foundMovies.forEach(movie -> {
+            movie.getCast().forEach(actor -> {
                 if (actor.getFullName().equalsIgnoreCase(actorName)) {
                     System.out.println(movie.getName() + " — " + actor.getRole());
                 }
-            }
-        }
+            });
+        });
     }
+
     public Map<String, Set<String>> groupActorRoles(List<Movie> movies) {
         Map<String, Set<String>> result = new TreeMap<>(
                 String.CASE_INSENSITIVE_ORDER
         );
 
-        for (Movie movie : movies) {
-            for (Actor actor : movie.getCast()) {
+        movies.forEach(movie -> {
+            movie.getCast().forEach(actor -> {
                 String name = actor.getFullName().trim();
                 String role = actor.getRole().trim();
 
-                if (!result.containsKey(name)) {
-                    result.put(name, new HashSet<>());
-                }
-
-                result.get(name).add(role);
-            }
-        }
+                result.computeIfAbsent(name, key -> new HashSet<>())
+                        .add(role);
+            });
+        });
 
         return result;
     }
+
     public void showAllActorRoles(List<Movie> movies) {
         Map<String, Set<String>> actors = groupActorRoles(movies);
 
-        for (Map.Entry<String, Set<String>> entry : actors.entrySet()) {
-            System.out.println(entry.getKey() + " — " + entry.getValue());
-        }
+        actors.forEach((name, roles) ->
+                System.out.println(name + " — " + roles)
+        );
     }
 }
